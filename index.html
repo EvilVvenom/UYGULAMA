@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#00a8e8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Uyg - Uygulamalar Uygulaması</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: #121212; color: #ffffff; min-height: 100vh; }
+        
+        /* Giriş Ekranı */
+        #auth-screen { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; background: linear-gradient(135deg, #0d0d0d 0%, #1c1c1c 100%); }
+        .logo-circle { width: 115px; height: 115px; border-radius: 50%; border: 3px solid #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; margin-bottom: 25px; background: #000; box-shadow: 0 4px 15px rgba(0,0,0,0.6); }
+        .logo-circle h1 { font-size: 36px; font-weight: bold; letter-spacing: 1px; }
+        .logo-circle span { font-size: 8px; color: #ccc; margin-top: -3px; }
+        .auth-box { background: #ffffff; color: #222222; padding: 24px; border-radius: 10px; width: 100%; max-width: 350px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .auth-box h2 { text-align: center; margin-bottom: 15px; font-size: 20px; color: #111; }
+        .auth-box input { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid #bbb; border-radius: 6px; font-size: 16px; color: #000; background: #fff; }
+        .auth-btn { display: block; width: 100%; padding: 14px; background: #00a8e8; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; text-align: center; cursor: pointer; }
+        .auth-btn:active { background: #0086b8; }
+        .auth-msg { color: #e74c3c; font-size: 13px; text-align: center; margin-bottom: 10px; font-weight: bold; min-height: 18px; }
+        .auth-toggle { text-align: center; margin-top: 15px; font-size: 14px; color: #0077b6; text-decoration: underline; padding: 8px; cursor: pointer; }
+
+        /* Üst Bar */
+        .top-bar { background: #00a8e8; color: #fff; padding: 14px 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.4); }
+        .top-bar h2 { font-size: 18px; display: flex; align-items: center; gap: 10px; }
+        .icon-btn { background: none; border: none; color: #fff; font-size: 24px; padding: 0 8px; cursor: pointer; }
+
+        /* Menü */
+        .dropdown { position: fixed; top: 54px; right: 10px; background: #fff; color: #222; border-radius: 6px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); display: none; flex-direction: column; min-width: 195px; z-index: 200; overflow: hidden; }
+        .dropdown div { padding: 14px 16px; font-size: 15px; border-bottom: 1px solid #eee; cursor: pointer; }
+        .dropdown div:active { background: #f2f2f2; }
+
+        /* Arama */
+        .search-container { padding: 10px 15px; background: #181818; border-bottom: 1px solid #262626; }
+        .search-container input { width: 100%; padding: 10px 15px; border-radius: 20px; border: 1px solid #333; background: #252525; color: #fff; font-size: 14px; outline: none; }
+
+        /* Grid */
+        .grid-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; padding: 15px; }
+        .grid-item { background: #1e1e1e; border-radius: 8px; padding: 15px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-bottom: 3px solid #00a8e8; min-height: 102px; cursor: pointer; }
+        .grid-item:active { background: #2a2a2a; transform: scale(0.96); }
+        .grid-icon { font-size: 30px; margin-bottom: 7px; }
+        .grid-title { font-size: 12px; color: #eee; font-weight: 500; }
+
+        /* Liste */
+        .list-container { display: none; flex-direction: column; padding: 10px; }
+        .list-item { display: flex; align-items: center; justify-content: space-between; background: #1e1e1e; padding: 14px; margin-bottom: 8px; border-radius: 6px; border-left: 4px solid #00a8e8; }
+        .list-left { display: flex; align-items: center; gap: 12px; flex: 1; text-decoration: none; color: #fff; }
+        .list-icon { font-size: 22px; width: 30px; text-align: center; }
+        .list-name { font-size: 15px; }
+        .fav-btn { font-size: 22px; color: #666; padding: 0 8px; cursor: pointer; }
+        .fav-btn.active { color: #f1c40f; }
+        .del-btn { color: #e74c3c; font-size: 12px; padding: 4px 8px; border: 1px solid #e74c3c; border-radius: 4px; margin-left: 6px; cursor: pointer; }
+
+        /* Paneller */
+        .panel-view { display: none; padding: 15px; }
+        textarea { width: 100%; height: 220px; background: #1e1e1e; color: #fff; border: 1px solid #333; border-radius: 6px; padding: 12px; font-size: 15px; margin-bottom: 10px; }
+        .btn-primary { display: block; background: #00a8e8; color: #fff; border: none; padding: 13px; border-radius: 6px; font-size: 15px; font-weight: bold; width: 100%; text-align: center; cursor: pointer; }
+        .emergency-card { background: #1e1e1e; padding: 12px; border-radius: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #e74c3c; }
+        .call-btn { background: #2ecc71; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 4px; font-weight: bold; font-size: 14px; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; margin-bottom: 5px; font-size: 13px; color: #ccc; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; background: #252525; border: 1px solid #444; color: #fff; border-radius: 4px; font-size: 15px; }
+        .status-msg { color: #2ecc71; font-size: 14px; text-align: center; margin-top: 10px; font-weight: bold; }
+
+        /* Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; z-index: 300; padding: 20px; }
+        .modal-content { background: #222; padding: 20px; border-radius: 8px; width: 100%; max-width: 330px; text-align: center; }
+        .modal-content input { width: 100%; padding: 12px; margin: 12px 0; border-radius: 4px; border: 1px solid #555; background: #111; color: #fff; text-align: center; font-size: 18px; }
+        .modal-btns { display: flex; gap: 10px; }
+        .modal-btns div { flex: 1; padding: 12px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div id="auth-screen">
+    <div class="logo-circle">
+        <h1>Uyg</h1>
+        <span>Uygulamalar Uygulaması</span>
+    </div>
+    <div class="auth-box">
+        <h2 id="auth-title">Yeni Hesap Oluştur</h2>
+        <div class="auth-msg" id="auth-msg"></div>
+        <input type="text" id="username-input" placeholder="Kullanıcı Adınız">
+        <input type="password" id="password-input" placeholder="Şifreniz">
+        <div class="auth-btn" id="auth-btn" onclick="doAuth()">Kayıt Ol ve Gir</div>
+        <div class="auth-toggle" id="auth-toggle" onclick="switchAuthMode()">Zaten hesabınız var mı? Giriş Yapın</div>
+    </div>
+</div>
+
+<div id="app-screen" style="display: none;">
+    <div class="top-bar">
+        <h2>
+            <span class="icon-btn" id="back-btn" style="display:none;" onclick="goHome()">←</span>
+            <span id="header-title">Uyg - Ana Menü</span>
+        </h2>
+        <span class="icon-btn" onclick="toggleMenu()">⋮</span>
+    </div>
+
+    <div class="dropdown" id="dropdown-menu">
+        <div onclick="openAddApp()">➕ Yeni Uygulama Ekle</div>
+        <div onclick="openPassModal()">🔑 Şifre Değiştir</div>
+        <div onclick="resetPin()">🛡️ Admin PIN Sıfırla</div>
+        <div onclick="doLogout()" style="color: #e74c3c;">🚪 Çıkış Yap</div>
+    </div>
+
+    <div class="search-container">
+        <input type="text" id="search-input" placeholder="Uygulama ara (örn: Ziraat, Trendyol)..." oninput="doSearch()">
+    </div>
+
+    <div class="grid-container" id="home-grid"></div>
+    <div class="list-container" id="app-list"></div>
+
+    <div class="panel-view" id="notes-view">
+        <h3 style="margin-bottom: 10px;">📝 Kişisel Not Defterim</h3>
+        <textarea id="note-area" placeholder="Notlarınızı buraya yazın..."></textarea>
+        <div class="btn-primary" onclick="saveNote()">Notu Kaydet</div>
+        <div class="status-msg" id="note-msg"></div>
+    </div>
+
+    <div class="panel-view" id="emergency-view"></div>
+
+    <div class="panel-view" id="add-app-view">
+        <h3 style="margin-bottom: 15px;">➕ Kendi Uygulamanı / Siteni Ekle</h3>
+        <div class="form-group">
+            <label>Uygulama / Site Adı</label>
+            <input type="text" id="new-app-name" placeholder="Örn: Sahibinden">
+        </div>
+        <div class="form-group">
+            <label>Site Linki</label>
+            <input type="text" id="new-app-url" placeholder="https://sahibinden.com">
+        </div>
+        <div class="form-group">
+            <label>Kategori Seçin</label>
+            <select id="new-app-cat">
+                <option value="edevlet">E-Devlet & Resmi</option>
+                <option value="banka">Bankalar & Finans</option>
+                <option value="medya">Medya & Eğlence</option>
+                <option value="alisveris">Alışveriş & Yemek</option>
+                <option value="haber">Haber & Spor</option>
+                <option value="araclar">Araçlar & Yapay Zeka</option>
+                <option value="admin">Admin / Özel Klasör</option>
+            </select>
+        </div>
+        <div class="form-group">
